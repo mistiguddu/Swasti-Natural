@@ -206,6 +206,54 @@ function CategoryVisual({ slide, active }) {
   );
 }
 
+/**
+ * Phones (below md): a compact banner instead of the tall stacked layout —
+ * text on the left, one rounded picture on the right, ~210px high.
+ */
+function CompactSlide({ slide, active, hidden }) {
+  const Icon = slide.icon ?? Sparkles;
+  const tone = TONES[slide.tone] ?? TONES.brand;
+  const hero = slide.kind === 'products' ? slide.products?.[0] : null;
+  const a = enter(active, 0);
+  const b = enter(active, 80);
+  const c = enter(active, 160);
+  return (
+    <div className="relative flex h-full items-center gap-3 px-4 pt-7 pb-4 sm:gap-5 sm:px-6 md:hidden">
+      <div className="min-w-0 flex-1">
+        {slide.eyebrow && (
+          <p className={`inline-flex max-w-full items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[9.5px] font-bold tracking-widest uppercase shadow-sm ring-1 ${tone.pill} ${a.className}`} style={a.style}>
+            <Icon size={11} className="shrink-0" /> <span className="truncate">{slide.eyebrow}</span>
+          </p>
+        )}
+        <h2 className={`mt-2 line-clamp-2 font-serif text-[1.15rem] leading-[1.15] font-semibold tracking-tight text-emerald-950 sm:text-[1.45rem] ${b.className}`} style={b.style}>{slide.title}</h2>
+        {slide.subtitle && <p className={`mt-1 line-clamp-1 text-[12px] text-stone-600 sm:line-clamp-2 sm:text-[13px] ${b.className}`} style={b.style}>{slide.subtitle}</p>}
+        <SmartLink to={slide.link} tabIndex={hidden ? -1 : undefined} className={`mt-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-emerald-800 px-3.5 text-[12px] font-semibold whitespace-nowrap text-white shadow-md shadow-emerald-900/20 active:scale-[0.97] sm:h-9 sm:px-4 sm:text-[13px] ${c.className}`} style={c.style}>
+          {slide.buttonText || 'Shop now'} <ArrowRight size={14} />
+        </SmartLink>
+      </div>
+
+      <div className={`relative aspect-square w-[38%] max-w-[170px] shrink-0 ${active ? 'motion-safe:animate-hero-img' : ''}`}>
+        <div className="absolute inset-0 overflow-hidden rounded-2xl bg-white shadow-lg shadow-emerald-950/10 ring-1 ring-black/5">
+          {hero ? (
+            <Link to={`/product/${hero.slug}`} tabIndex={hidden ? -1 : undefined} draggable={false} aria-label={`${hero.name}, ${money(hero.price)}`} className="block h-full w-full">
+              <ProductImage src={hero.image} alt={hero.name} />
+            </Link>
+          ) : slide.image ? <img src={slide.image} alt="" draggable={false} className="h-full w-full object-cover" /> : null}
+        </div>
+        {hero?.onSale && hero.discountPercentage > 0 && (
+          <span className="absolute -top-1.5 -left-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-950 shadow-md">−{Math.round(hero.discountPercentage)}%</span>
+        )}
+        {hero && (
+          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-emerald-800 shadow-md ring-1 ring-black/5 tabular-nums">{money(hero.price)}</span>
+        )}
+        {slide.kind === 'category' && slide.count > 0 && (
+          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap text-stone-600 shadow-md ring-1 ring-black/5">{slide.count} products</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Slide({ slide, active, first }) {
   const hidden = !active;
   const tone = TONES[slide.tone] ?? TONES.brand;
@@ -216,11 +264,11 @@ function Slide({ slide, active, first }) {
     return (
       <div className="absolute inset-0 bg-emerald-950">
         {slide.image && <img src={slide.image} alt="" draggable={false} loading={first ? 'eager' : 'lazy'} className={`absolute inset-0 h-full w-full object-cover ${active ? 'motion-safe:animate-ken-burns' : ''}`} />}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:bg-gradient-to-r sm:from-black/70 sm:via-black/30" />
-        <div className={`relative flex h-full max-w-xl flex-col items-start justify-end p-6 pb-16 text-white sm:justify-center sm:p-12 ${t.className}`} style={t.style}>
-          <h2 className="line-clamp-2 font-serif text-3xl leading-tight font-semibold sm:text-5xl">{slide.title}</h2>
-          {slide.subtitle && <p className="mt-3 line-clamp-2 text-white/85 sm:text-lg">{slide.subtitle}</p>}
-          <SmartLink to={slide.link} tabIndex={hidden ? -1 : undefined} className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-emerald-950 shadow-lg transition hover:bg-emerald-50">{slide.buttonText || 'Shop now'} <ArrowRight size={17} /></SmartLink>
+        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-black/5" />
+        <div className={`relative flex h-full max-w-[75%] flex-col items-start justify-center p-5 pt-7 text-white md:max-w-xl md:p-12 ${t.className}`} style={t.style}>
+          <h2 className="line-clamp-2 font-serif text-xl leading-tight font-semibold sm:text-2xl md:text-5xl">{slide.title}</h2>
+          {slide.subtitle && <p className="mt-1.5 line-clamp-1 text-[13px] text-white/85 md:mt-3 md:line-clamp-2 md:text-lg">{slide.subtitle}</p>}
+          <SmartLink to={slide.link} tabIndex={hidden ? -1 : undefined} className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-emerald-950 shadow-lg transition hover:bg-emerald-50 md:mt-6 md:h-12 md:gap-2 md:px-6 md:text-base">{slide.buttonText || 'Shop now'} <ArrowRight size={16} /></SmartLink>
         </div>
       </div>
     );
@@ -231,8 +279,9 @@ function Slide({ slide, active, first }) {
       <div aria-hidden="true" className={`absolute top-1/2 right-[-10%] h-[120%] w-[70%] -translate-y-1/2 rounded-full blur-3xl ${tone.blob}`} />
       <div aria-hidden="true" className={`absolute -bottom-24 -left-20 h-72 w-72 rounded-full blur-3xl ${tone.blob2}`} />
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(rgba(6,78,59,0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,black,transparent_60%)]" />
-      {/* Phones: picture on top, text below. Desktop: text left, picture right. */}
-      <div className="relative grid h-full grid-rows-[minmax(0,1fr)_auto] gap-3 px-5 pt-9 pb-14 sm:px-10 sm:pt-10 md:grid-cols-[1.05fr_1fr] md:grid-rows-1 md:items-center md:gap-6 md:pt-12 lg:gap-8 lg:px-14 lg:pt-8 lg:pb-20">
+      {/* Phones: compact banner. Tablet/desktop: text left, picture right. */}
+      <CompactSlide slide={slide} active={active} hidden={hidden} />
+      <div className="relative hidden h-full gap-6 px-10 pt-12 pb-14 md:grid md:grid-cols-[1.05fr_1fr] md:items-center lg:gap-8 lg:px-14 lg:pt-8 lg:pb-20">
         <div className="min-h-0 md:order-2 md:h-[80%] lg:h-[84%]">
           {slide.kind === 'category' ? <CategoryVisual slide={slide} active={active} /> : <ProductVisual products={slide.products ?? []} active={active} hidden={hidden} />}
         </div>
@@ -304,7 +353,7 @@ export default function HeroSlider({ slides, promos = [] }) {
     <section className="bg-gradient-to-b from-emerald-50/70 via-stone-50 to-white pt-3 pb-6 sm:pt-5 sm:pb-8 lg:pt-6 lg:pb-10">
       <Container className={`grid gap-3 sm:gap-4 ${promos.length ? 'lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
         <div
-          className="group/slider relative overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_-24px_rgba(6,78,59,0.35)] ring-1 ring-emerald-900/5 lg:rounded-[2rem]"
+          className="group/slider relative overflow-hidden rounded-2xl bg-white md:rounded-3xl shadow-[0_20px_50px_-24px_rgba(6,78,59,0.35)] ring-1 ring-emerald-900/5 lg:rounded-[2rem]"
           aria-roledescription="carousel"
           aria-label="Highlights"
           onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
@@ -318,7 +367,7 @@ export default function HeroSlider({ slides, promos = [] }) {
         >
           {/* Slides are stacked and cross-fade; while dragging, the active one follows the finger a little. */}
           <div
-            className={`relative h-[560px] touch-pan-y select-none sm:h-[520px] md:h-[440px] lg:h-[500px] ${count > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+            className={`relative h-[210px] touch-pan-y select-none sm:h-[240px] md:h-[440px] lg:h-[500px] ${count > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd}
@@ -345,10 +394,10 @@ export default function HeroSlider({ slides, promos = [] }) {
           {count > 1 && (
             <>
               {/* Phones/tablets: story-style progress bars along the top */}
-              <div className="absolute inset-x-5 top-3.5 z-20 flex gap-1.5 lg:hidden" role="tablist" aria-label="Choose slide">
+              <div className="absolute inset-x-4 top-2 z-20 flex gap-1 md:inset-x-5 md:top-3.5 md:gap-1.5 lg:hidden" role="tablist" aria-label="Choose slide">
                 {slides.map((slide, i) => (
                   <button key={slide.id} type="button" role="tab" aria-selected={i === index} aria-label={`Slide ${i + 1}: ${slide.label ?? slide.title}`} onClick={() => go(i)} className="flex-1 cursor-pointer py-1.5">
-                    <span className={`relative block h-1 overflow-hidden rounded-full ${i < index ? 'bg-emerald-700' : 'bg-emerald-900/15'}`}>{progress(i)}</span>
+                    <span className={`relative block h-[3px] overflow-hidden rounded-full md:h-1 ${i < index ? 'bg-emerald-700' : 'bg-emerald-900/15'}`}>{progress(i)}</span>
                   </button>
                 ))}
               </div>
@@ -369,8 +418,8 @@ export default function HeroSlider({ slides, promos = [] }) {
                 </div>
               </div>
 
-              {/* Phones: slide counter, bottom right */}
-              <span className="absolute right-5 bottom-4 z-20 rounded-full bg-white/80 px-2.5 py-1 font-serif text-xs text-stone-500 tabular-nums shadow-sm ring-1 ring-black/5 backdrop-blur lg:hidden">
+              {/* Tablets: slide counter, bottom right */}
+              <span className="absolute right-5 bottom-4 z-20 hidden rounded-full bg-white/80 px-2.5 py-1 font-serif text-xs text-stone-500 tabular-nums shadow-sm ring-1 ring-black/5 backdrop-blur md:block lg:hidden">
                 <span className="text-emerald-900">{String(index + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
               </span>
             </>

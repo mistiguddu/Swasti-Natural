@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from '@/router';
 import {
-  ChevronDown, ChevronRight, Facebook, Home, Info, LayoutGrid, LogIn, Package, Heart, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, Search, ShieldCheck, ShoppingBag, Truck, UserRound, X, Youtube,
+  ChevronDown, ChevronRight, Facebook, Home, Info, LayoutGrid, LogIn, LogOut, Package, Heart, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, Search, ShieldCheck, ShoppingBag, Truck, UserRound, X, Youtube,
 } from 'lucide-react';
 import { useBranding } from '../../context/BrandingContext.jsx';
 import { useStore } from '../context/StoreContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { useWishlist } from '../context/WishlistContext.jsx';
 import { useCustomer } from '../context/CustomerAuthContext.jsx';
+import CustomerAvatar from './CustomerAvatar.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { storeApi } from '../api.js';
 import { money } from '../../lib/format.js';
@@ -73,6 +74,72 @@ function IconLink({ to, label, count, className = '', children }) {
   );
 }
 
+const ACCOUNT_LINKS = [
+  { to: '/account', label: 'My account', icon: UserRound },
+  { to: '/account/orders', label: 'My orders', icon: Package },
+  { to: '/account/wishlist', label: 'My wishlist', icon: Heart },
+  { to: '/account/addresses', label: 'My addresses', icon: MapPin },
+];
+
+/** Signed-in customer: profile photo only, with a dropdown (name, email, account links, log out). */
+function AccountMenu({ className = '' }) {
+  const { user, signOut } = useCustomer();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const root = useRef(null);
+
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (event) => { if (!root.current?.contains(event.target)) setOpen(false); };
+    const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+
+  return (
+    <div ref={root} className={`${className} relative`}>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Account menu for ${user?.name ?? ''}`}
+        title={user?.name}
+        className={`grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-700 sm:h-11 sm:w-11 ${open ? 'bg-emerald-50' : ''}`}
+      >
+        <CustomerAvatar user={user} size="h-9 w-9 sm:h-10 sm:w-10" className="ring-2 ring-white shadow-sm shadow-emerald-900/20" />
+      </button>
+
+      {open && (
+        <div role="menu" className="absolute top-full right-0 z-50 mt-2 w-72 origin-top-right overflow-hidden rounded-2xl bg-white shadow-xl shadow-emerald-950/10 ring-1 ring-stone-200">
+          <div className="flex items-center gap-3 bg-gradient-to-br from-emerald-50 to-white px-4 py-4">
+            <CustomerAvatar user={user} size="h-12 w-12" text="text-base" className="ring-2 ring-white shadow" />
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-stone-900">{user?.name}</p>
+              <p className="truncate text-xs text-stone-500">{user?.email}</p>
+            </div>
+          </div>
+          <div className="p-1.5">
+            {ACCOUNT_LINKS.map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to} role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-emerald-50 hover:text-emerald-900">
+                <Icon size={17} className="text-stone-400" /> {label}
+              </Link>
+            ))}
+          </div>
+          <div className="border-t border-stone-100 p-1.5">
+            <button type="button" role="menuitem" onClick={() => { signOut(); setOpen(false); navigate('/'); }} className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-700 hover:bg-rose-50">
+              <LogOut size={17} /> Log out
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const MOBILE_NAV_ICONS = { '/': Home, '/products': Package, '/categories': LayoutGrid, '/about': Info, '/contact': Mail };
 
 /**
@@ -111,11 +178,12 @@ function MobileMenu({ onClose }) {
           <div className="p-4">
             <Link to={isSignedIn ? '/account' : '/login'} onClick={onClose} className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-950 p-3.5 text-white shadow-lg shadow-emerald-900/20">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/20">
-                {isSignedIn ? <span className="text-base font-bold uppercase">{(user?.name || 'U').charAt(0)}</span> : <LogIn size={19} />}
+                {isSignedIn ? <CustomerAvatar user={user} size="h-11 w-11" text="text-base" /> : <LogIn size={19} />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[11px] font-semibold tracking-wider text-emerald-200/80 uppercase">{isSignedIn ? 'Welcome back' : 'Hello, guest'}</span>
                 <span className="block truncate text-sm font-semibold">{isSignedIn ? user?.name : 'Sign in or create account'}</span>
+                {isSignedIn && user?.email && <span className="block truncate text-xs text-emerald-100/70">{user.email}</span>}
               </span>
               <ChevronRight size={18} className="shrink-0 text-emerald-200" />
             </Link>
@@ -204,8 +272,8 @@ function Header() {
   const [catOpen, setCatOpen] = useState(false);
   const { pathname } = useLocation();
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  // On phones the bottom nav already has Account and Cart, so the header keeps only Wishlist.
-  const tabBar = useBottomNavVisible() ? 'max-md:hidden' : '';
+  // On phones and tablets the bottom nav already has Account and Cart, so the header keeps only Wishlist.
+  const tabBar = useBottomNavVisible() ? 'max-lg:hidden' : '';
 
   useEffect(() => { setMenuOpen(false); setCatOpen(false); }, [pathname]);
 
@@ -246,7 +314,9 @@ function Header() {
         </nav>
         <SearchBox className="ml-auto hidden w-full max-w-xs md:block lg:hidden xl:block xl:max-w-sm" />
         <div className="ml-auto flex shrink-0 items-center gap-0 sm:gap-1 md:ml-0 lg:ml-auto xl:ml-0">
-          <IconLink className={tabBar} to={isSignedIn ? '/account' : '/login'} label={isSignedIn ? `My account (${user?.name})` : 'Sign in'}><UserRound size={21} /></IconLink>
+          {isSignedIn
+            ? <AccountMenu className={tabBar} />
+            : <IconLink className={tabBar} to="/login" label="Sign in"><UserRound size={21} /></IconLink>}
           <IconLink to="/wishlist" label="Wishlist" count={wishlist.count}><Heart size={21} /></IconLink>
           <IconLink className={tabBar} to="/cart" label="Cart" count={cart.count}><ShoppingBag size={21} /></IconLink>
         </div>

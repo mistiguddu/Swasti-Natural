@@ -41,6 +41,8 @@ const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   // The admin dashboard loads several widgets per page, so allow a realistic amount of traffic.
   limit: isDevelopment ? 3000 : 1000,
+  // Meta/Google webhooks have their own limiter (routes/automation.routes.js).
+  skip: (req) => req.originalUrl.startsWith('/api/v1/automation/webhooks/'),
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   handler: limitHandler('Too many requests. Please wait a few minutes and try again.'),
@@ -83,7 +85,7 @@ export function configureSecurity(app) {
   app.use(helmet());
   app.use(cors(httpCorsOptions));
   app.use('/api', apiLimiter);
-  app.use(['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password'], credentialLimiter);
+  app.use(['/api/v1/auth/login', '/api/v1/auth/firebase', '/api/v1/auth/register', '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password'], credentialLimiter);
   app.use(['/api/v1/store/contact', '/api/v1/store/newsletter'], formLimiter);
   app.use('/api/v1/store/chat/messages', chatLimiter);
 }

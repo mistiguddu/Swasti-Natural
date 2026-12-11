@@ -1,5 +1,5 @@
 import {
-  BarChart3, Bell, Boxes, CreditCard, Database, LayoutDashboard, Megaphone, MessagesSquare, Package, Settings, ShoppingCart, Star, Truck, UserCog, Users,
+  BarChart3, Bell, Bot, Boxes, CreditCard, Database, LayoutDashboard, Megaphone, MessagesSquare, Package, Settings, ShoppingCart, Star, Truck, UserCog, Users,
 } from 'lucide-react';
 
 /** Sidebar structure. `permission` hides an entry from roles that lack it. */
@@ -38,6 +38,16 @@ export const NAVIGATION = [
     ],
   },
   { label: 'Messages', icon: MessagesSquare, to: '/messages', permission: 'customers.manage', badge: 'messages' },
+  {
+    label: 'Automation', icon: Bot,
+    children: [
+      { label: 'Messenger', to: '/automation/messenger', permission: 'inbox.manage' },
+      { label: 'WhatsApp', to: '/automation/whatsapp', permission: 'inbox.manage' },
+      { label: 'Instagram', to: '/automation/instagram', permission: 'inbox.manage' },
+      { label: 'Gmail', to: '/automation/gmail', permission: 'inbox.manage' },
+      { label: 'Automation System', to: '/automation/system', permission: 'automation.manage' },
+    ],
+  },
   {
     label: 'Users', icon: UserCog, permission: 'users.manage',
     children: [

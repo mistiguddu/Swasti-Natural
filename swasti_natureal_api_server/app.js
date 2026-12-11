@@ -8,7 +8,13 @@ import { notFoundHandler, errorHandler } from './middlewares/error.middleware.js
 
 const app = express();
 configureSecurity(app);
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({
+  limit: '100kb',
+  // Meta webhooks are signed over the exact bytes received; keep them for signature checks.
+  verify: (req, res, buffer) => {
+    if (req.originalUrl?.startsWith('/api/v1/automation/webhooks/')) req.rawBody = buffer;
+  },
+}));
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 

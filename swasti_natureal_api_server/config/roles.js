@@ -9,6 +9,8 @@ export const PERMISSIONS = [
   { key: 'marketing.manage', group: 'Sales', label: 'Manage coupons, discounts, banners & sliders' },
   { key: 'reviews.manage', group: 'Sales', label: 'Moderate reviews' },
   { key: 'shipping.manage', group: 'Operations', label: 'Manage shipping methods' },
+  { key: 'inbox.manage', group: 'Sales', label: 'Read & reply to Messenger, WhatsApp, Instagram & Gmail customers' },
+  { key: 'automation.manage', group: 'Operations', label: 'Manage message auto-reply automation' },
   { key: 'settings.manage', group: 'Operations', label: 'Manage store settings' },
   { key: 'users.manage', group: 'Administration', label: 'Manage customer accounts' },
   { key: 'admins.manage', group: 'Administration', label: 'Manage admin & super admin accounts' },

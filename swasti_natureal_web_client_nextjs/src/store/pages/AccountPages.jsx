@@ -15,6 +15,7 @@ import OrderView, { OrderRow } from '../components/OrderView.jsx';
 import { WishlistItems } from './WishlistPage.jsx';
 import { Container, EmptyBlock, ErrorBlock, SelectField, Skel, TextAreaField, TextField, apiFieldErrors, btn } from '../components/ui.jsx';
 import { usePageMeta } from '../lib/helpers.js';
+import CustomerAvatar from '../components/CustomerAvatar.jsx';
 import { date } from '../../lib/format.js';
 
 const NAV = [
@@ -46,7 +47,7 @@ export function AccountLayout() {
           <aside className="lg:sticky lg:top-32 lg:self-start">
             <div className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/80">
               <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-800 font-serif text-xl text-white">{user?.name?.charAt(0).toUpperCase()}</span>
+                <CustomerAvatar user={user} size="h-12 w-12" text="text-lg" className="ring-2 ring-emerald-100" />
                 <div className="min-w-0"><p className="truncate font-semibold text-stone-900">{user?.name}</p><p className="truncate text-xs text-stone-500">{user?.email}</p></div>
               </div>
               <nav className="mt-3 flex gap-1 overflow-x-auto lg:flex-col" aria-label="Account">

@@ -4,8 +4,11 @@ import app from './app.js';
 import { connectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { ensureInitialAccounts } from './auth.service.js';
+import { startAutomationJobs } from './services/automation.service.js';
+import { initRealtime } from './services/realtime.js';
 
 const httpServer = http.createServer(app);
+initRealtime(httpServer);
 
 try {
   await connectDatabase(env.mongodbUri, env.mongodbDatabase);
@@ -21,6 +24,7 @@ try {
   }
   httpServer.listen(env.port, () => {
     console.log(`API listening on port ${env.port} (${env.nodeEnv})`);
+    startAutomationJobs();
   });
 } catch (error) {
   console.error('Server startup failed:', error.message);

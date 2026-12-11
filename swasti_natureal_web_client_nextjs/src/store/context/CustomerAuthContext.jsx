@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getCustomerToken, setCustomerToken, setUnauthorizedHandler, storeApi } from '../api.js';
+import { signInWithProvider } from '../lib/firebase.js';
 
 const CustomerAuthContext = createContext(null);
 
@@ -45,6 +46,8 @@ export function CustomerAuthProvider({ children }) {
     isSignedIn: state.status === 'signed-in',
     signIn: async (credentials) => accept(await storeApi.post('/auth/login', credentials)),
     register: async (data) => accept(await storeApi.post('/auth/register', data)),
+    /** Google / Facebook via Firebase: the API verifies the Firebase token and returns the store session. */
+    signInWithProvider: async (name) => accept(await storeApi.post('/auth/firebase', await signInWithProvider(name))),
     signOut,
     refresh: async () => {
       const { user } = await storeApi.get('/auth/me');

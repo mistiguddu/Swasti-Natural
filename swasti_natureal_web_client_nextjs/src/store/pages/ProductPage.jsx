@@ -283,12 +283,12 @@ export default function ProductPage() {
         <RecentlyViewed productId={product.id} />
       </Container>
 
-      {/* Sticky add-to-cart on mobile */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-stone-200 bg-white/95 p-3 backdrop-blur lg:hidden">
+      {/* Add-to-cart card on phones/tablets, floating just above the bottom navigation bar */}
+      <div className="fixed inset-x-3 bottom-[calc(var(--bottom-nav-h,0px)+0.5rem)] z-30 mx-auto flex max-w-2xl items-center gap-3 rounded-2xl bg-white/95 p-2.5 pl-4 shadow-[0_8px_30px_-8px_rgba(6,78,59,0.35)] ring-1 ring-stone-200 backdrop-blur lg:hidden">
         <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-stone-900">{product.name}</p><p className="text-sm font-bold text-emerald-900">{money(product.price)}</p></div>
         <button type="button" disabled={!product.inStock} onClick={addToCart} className={`${btn.primary} h-11 text-sm`}><ShoppingBag size={16} /> {product.inStock ? 'Add to cart' : 'Sold out'}</button>
       </div>
-      <div className="h-20 lg:hidden" aria-hidden="true" />
+      <div className="h-24 lg:hidden" aria-hidden="true" />
     </>
   );
 }

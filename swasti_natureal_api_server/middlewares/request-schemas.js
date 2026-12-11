@@ -15,3 +15,11 @@ export const resetPasswordSchema = z.object({ body: z.object({ token: z.string()
 export const loginSchema = z.object({
   body: z.object({ email: z.string().trim().email(), password: z.string().min(1).max(128) }),
 });
+
+export const firebaseSignInSchema = z.object({
+  body: z.object({
+    idToken: z.string().min(100).max(5000).regex(/^[\w-]+\.[\w-]+\.[\w-]+$/, 'Invalid token'),
+    // Facebook only: short-lived access token, used once to fetch the profile photo.
+    facebookAccessToken: z.string().max(1000).regex(/^[\w-]*$/, 'Invalid token').optional(),
+  }),
+});

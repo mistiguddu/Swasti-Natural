@@ -11,6 +11,10 @@ export async function login(req, res) {
   res.status(200).json({ data: result });
 }
 
+export async function firebaseSignIn(req, res) {
+  res.json({ data: await authService.firebaseSignIn(req.validated.body) });
+}
+
 export async function getCurrentUser(req, res) {
   res.json({
     data: {

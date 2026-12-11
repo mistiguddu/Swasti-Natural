@@ -28,11 +28,17 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
   passwordHash: { type: String, required: true, select: false },
+  /** Firebase Authentication uid (storefront "Continue with Google"); customers only. */
+  firebaseUid: { type: String, trim: true, maxlength: 128, select: false },
+  /** How this customer has signed in: 'password', 'google'. */
+  authProviders: { type: [String], default: ['password'] },
   role: { type: String, enum: ROLES, default: 'user', index: true },
   isActive: { type: Boolean, default: true },
   /** Admins only: may open every dashboard page but cannot change anything (set by a super admin). */
   isReadOnly: { type: Boolean, default: false },
   phone: { type: String, trim: true, maxlength: 30, default: '' },
+  /** Profile photo URL (from Google sign-in; https on Google's image host only). */
+  avatar: { type: String, trim: true, maxlength: 1000, default: '' },
   address: { type: addressSchema, default: () => ({}) },
   lastLoginAt: { type: Date, default: null },
   addresses: { type: [savedAddressSchema], default: [] },
@@ -41,11 +47,14 @@ const userSchema = new mongoose.Schema({
   passwordResetExpires: { type: Date, select: false, default: null },
 }, { timestamps: true, toJSON: { virtuals: true, transform: (_doc, value) => {
   delete value.passwordHash;
+  delete value.firebaseUid;
   delete value.passwordResetTokenHash;
   delete value.passwordResetExpires;
   delete value.__v;
   return value;
 } } });
+
+userSchema.index({ firebaseUid: 1 }, { unique: true, partialFilterExpression: { firebaseUid: { $type: 'string' } } });
 
 export { addressSchema };
 export default mongoose.model('User', userSchema);

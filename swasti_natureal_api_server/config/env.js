@@ -29,6 +29,11 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  // Public HTTPS address of THIS API server (not the web client), e.g. https://api.example.com.
+  // Messenger / WhatsApp / Instagram / Gmail webhooks are registered against it.
+  // Firebase project whose ID tokens may sign storefront customers in ("Continue with Google").
+  FIREBASE_PROJECT_ID: z.preprocess((value) => (value === '' ? undefined : value), z.string().regex(/^[a-z0-9-]{4,40}$/, 'Invalid Firebase project id').optional()),
+  PUBLIC_API_URL: z.preprocess((value) => (value === '' ? undefined : value), z.string().url().optional()),
 });
 
 /** Express 'trust proxy' value from TRUST_PROXY. */
@@ -54,6 +59,8 @@ export const env = {
   jwtExpiresIn: parsed.data.JWT_EXPIRES_IN,
   corsOrigins: parsed.data.CORS_ORIGINS,
   trustProxy: parseTrustProxy(parsed.data.TRUST_PROXY),
+  firebaseProjectId: parsed.data.FIREBASE_PROJECT_ID ?? '',
+  publicApiUrl: (parsed.data.PUBLIC_API_URL ?? '').replace(/\/$/, ''),
   clientUrl: parsed.data.CLIENT_URL.replace(/\/$/, ''),
   smtp: parsed.data.SMTP_HOST ? {
     host: parsed.data.SMTP_HOST,

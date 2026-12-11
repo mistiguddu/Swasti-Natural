@@ -23,9 +23,9 @@ function Gallery({ product }) {
   const src = images[active];
 
   return (
-    <div className="lg:sticky lg:top-32 lg:self-start">
+    <div className="md:sticky md:top-28 md:self-start lg:top-32">
       <div
-        className="relative aspect-square cursor-zoom-in overflow-hidden rounded-3xl bg-stone-100 ring-1 ring-stone-200/70"
+        className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl bg-stone-100 ring-1 ring-stone-200/70 sm:rounded-3xl"
         onMouseMove={(event) => {
           if (!src) return;
           const rect = event.currentTarget.getBoundingClientRect();
@@ -35,12 +35,12 @@ function Gallery({ product }) {
       >
         <ProductImage src={src} alt={product.name} />
         {zoom && src && <div aria-hidden="true" className="absolute inset-0 hidden bg-white bg-no-repeat sm:block" style={{ backgroundImage: `url("${src}")`, backgroundSize: '220%', backgroundPosition: `${zoom.x}% ${zoom.y}%` }} />}
-        <SaleBadge percentage={product.discountPercentage} className="absolute top-4 left-4 text-sm" />
+        <SaleBadge percentage={product.discountPercentage} className="absolute top-3 left-3 text-xs sm:top-4 sm:left-4 sm:text-sm" />
       </div>
       {images.length > 1 && (
-        <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:mt-4 sm:gap-3">
           {images.map((url, index) => (
-            <button key={url} type="button" onClick={() => setActive(index)} aria-label={`Image ${index + 1}`} aria-current={index === active} className={`h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-2xl ring-2 transition ${index === active ? 'ring-emerald-700' : 'ring-transparent hover:ring-stone-300'}`}>
+            <button key={url} type="button" onClick={() => setActive(index)} aria-label={`Image ${index + 1}`} aria-current={index === active} className={`h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl ring-2 transition sm:h-20 sm:w-20 sm:rounded-2xl ${index === active ? 'ring-emerald-700' : 'ring-transparent hover:ring-stone-300'}`}>
               <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
             </button>
           ))}
@@ -68,8 +68,8 @@ function InfoTable({ product }) {
   return (
     <dl className="divide-y divide-stone-100 overflow-hidden rounded-2xl ring-1 ring-stone-200/70">
       {rows.map(([label, value]) => (
-        <div key={label} className="grid grid-cols-[140px_1fr] gap-4 px-5 py-3.5 text-sm odd:bg-stone-50/60 sm:grid-cols-[200px_1fr]">
-          <dt className="font-semibold text-stone-700">{label}</dt><dd className="text-stone-800">{value}</dd>
+        <div key={label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-4 py-3 text-sm odd:bg-stone-50/60 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-4 sm:px-5 sm:py-3.5">
+          <dt className="font-semibold text-stone-700">{label}</dt><dd className="break-words text-stone-800">{value}</dd>
         </div>
       ))}
     </dl>
@@ -111,13 +111,13 @@ function Tabs({ product }) {
     if (strip && tab) strip.scrollTo({ left: tab.offsetLeft - strip.clientWidth / 2 + tab.clientWidth / 2, behavior: 'smooth' });
   }, [current.key]);
   return (
-    <section className="mt-16 scroll-mt-28" id="details">
+    <section className="mt-10 scroll-mt-28 sm:mt-16" id="details">
       <div ref={tablist} role="tablist" aria-label="Product details" className="flex gap-1 overflow-x-auto border-b border-stone-200 [scrollbar-width:none]">
         {tabs.map((tab) => (
-          <button key={tab.key} type="button" role="tab" id={`tab-${tab.key}`} aria-selected={tab.key === current.key} aria-controls={`panel-${tab.key}`} onClick={() => setActive(tab.key)} className={`-mb-px shrink-0 cursor-pointer border-b-2 px-5 py-3.5 text-sm font-semibold transition ${tab.key === current.key ? 'border-emerald-800 text-emerald-900' : 'border-transparent text-stone-500 hover:text-stone-900'}`}>{tab.label}</button>
+          <button key={tab.key} type="button" role="tab" id={`tab-${tab.key}`} aria-selected={tab.key === current.key} aria-controls={`panel-${tab.key}`} onClick={() => setActive(tab.key)} className={`-mb-px shrink-0 cursor-pointer border-b-2 px-3.5 py-3 text-sm font-semibold whitespace-nowrap transition sm:px-5 sm:py-3.5 ${tab.key === current.key ? 'border-emerald-800 text-emerald-900' : 'border-transparent text-stone-500 hover:text-stone-900'}`}>{tab.label}</button>
         ))}
       </div>
-      <div role="tabpanel" id={`panel-${current.key}`} aria-labelledby={`tab-${current.key}`} className="py-8">{current.body}</div>
+      <div role="tabpanel" id={`panel-${current.key}`} aria-labelledby={`tab-${current.key}`} className="py-6 sm:py-8">{current.body}</div>
     </section>
   );
 }
@@ -129,23 +129,27 @@ function FrequentlyBought({ product }) {
   if (items.length < 2) return null;
   const total = items.reduce((sum, item) => sum + item.price, 0);
   return (
-    <section className="mt-16 rounded-3xl bg-emerald-50/60 p-6 ring-1 ring-emerald-900/5 sm:p-8">
-      <h2 className="font-serif text-2xl font-semibold text-emerald-950">Frequently bought together</h2>
-      <div className="mt-6 flex flex-wrap items-center gap-4">
-        {items.map((item, index) => (
-          <div key={item.id} className="flex items-center gap-4">
-            {index > 0 && <span className="text-2xl text-emerald-700/50">+</span>}
-            <Link to={`/product/${item.slug}`} className="w-32 text-center">
-              <div className="aspect-square overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200"><ProductImage src={item.thumbnail || item.image} alt={item.name} /></div>
-              <p className="mt-2 line-clamp-2 text-xs font-medium text-stone-800">{item.name}</p>
-              <p className="text-sm font-bold text-emerald-900">{money(item.price)}</p>
-            </Link>
+    <section className="mt-10 rounded-3xl bg-emerald-50/60 p-4 ring-1 ring-emerald-900/5 sm:mt-16 sm:p-8">
+      <h2 className="font-serif text-xl font-semibold text-emerald-950 sm:text-2xl">Frequently bought together</h2>
+      <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <ul className="-mx-1 flex items-start gap-1.5 overflow-x-auto px-1 pt-1 pb-2 [scrollbar-width:none] sm:gap-3">
+          {items.map((item, index) => (
+            <li key={item.id} className="flex shrink-0 items-start gap-1.5 sm:gap-3">
+              {index > 0 && <span aria-hidden="true" className="mt-[42px] grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-bold text-emerald-700 ring-1 ring-emerald-900/10 sm:mt-[52px]">+</span>}
+              <Link to={`/product/${item.slug}`} className="group block w-[104px] sm:w-32">
+                <div className="aspect-square overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 transition group-hover:ring-emerald-300"><ProductImage src={item.thumbnail || item.image} alt={item.name} /></div>
+                <p className="mt-2 line-clamp-2 text-xs leading-snug font-medium text-balance text-stone-800">{item.name}</p>
+                <p className="mt-0.5 text-sm font-bold text-emerald-900 tabular-nums">{money(item.price)}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-emerald-900/5 lg:min-w-60 lg:flex-col lg:items-stretch lg:p-5">
+          <div>
+            <p className="text-sm text-stone-600">Total for {items.length} items</p>
+            <p className="font-serif text-2xl font-semibold text-emerald-950 tabular-nums">{money(total)}</p>
           </div>
-        ))}
-        <div className="ml-auto">
-          <p className="text-sm text-stone-600">Total for {items.length} items</p>
-          <p className="font-serif text-2xl font-semibold text-emerald-950">{money(total)}</p>
-          <button type="button" onClick={() => { const added = items.filter((item) => cart.add(item, 1, { silent: true })).length; if (added) toast.success(`${added} item${added > 1 ? 's' : ''} added to cart`); else toast.info('These items are already in your cart at the maximum available quantity'); }} className={`${btn.primary} mt-3 h-11 text-sm`}><ShoppingBag size={16} /> Add all to cart</button>
+          <button type="button" onClick={() => { const added = items.filter((item) => cart.add(item, 1, { silent: true })).length; if (added) toast.success(`${added} item${added > 1 ? 's' : ''} added to cart`); else toast.info('These items are already in your cart at the maximum available quantity'); }} className={`${btn.primary} h-11 shrink-0 px-5 text-sm`}><ShoppingBag size={16} className="shrink-0" /> Add all to cart</button>
         </div>
       </div>
     </section>
@@ -157,7 +161,7 @@ function RecentlyViewed({ productId }) {
   const { data } = useApi(() => (ids.length ? storeApi.get('/store/products', { ids: ids.join(','), limit: 4 }) : Promise.resolve({ items: [] })), [productId]);
   if (!data?.items?.length) return null;
   return (
-    <section className="mt-16">
+    <section className="mt-10 sm:mt-16">
       <SectionHeading title="Recently viewed" />
       <ProductGrid products={data.items} />
     </section>
@@ -167,7 +171,7 @@ function RecentlyViewed({ productId }) {
 function ProductSkeleton() {
   return (
     <Container className="py-10" aria-busy="true">
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-16">
         <Skel className="aspect-square rounded-3xl" />
         <div className="space-y-4"><Skel className="h-4 w-32" /><Skel className="h-10 w-3/4" /><Skel className="h-5 w-40" /><Skel className="h-9 w-48" /><Skel className="h-24 w-full" /><Skel className="h-12 w-full rounded-full" /></div>
       </div>
@@ -212,47 +216,48 @@ export default function ProductPage() {
 
   return (
     <>
-      <Container className="py-8 sm:py-10">
-        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-stone-500">
+      <Container className="py-5 sm:py-10">
+        <nav aria-label="Breadcrumb" className="mb-4 text-xs text-stone-500 sm:mb-6">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li><Link to="/" className="hover:text-emerald-800">Home</Link></li><li>/</li>
             <li><Link to="/products" className="hover:text-emerald-800">Products</Link></li>
             {product.category && <><li>/</li><li><Link to={`/category/${product.category.slug}`} className="hover:text-emerald-800">{product.category.name}</Link></li></>}
-            <li>/</li><li className="text-stone-700">{product.name}</li>
+            <li>/</li><li className="max-w-[60vw] truncate text-stone-700 sm:max-w-none">{product.name}</li>
           </ol>
         </nav>
 
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-16">
           <Gallery product={product} />
           <div>
-            {product.brand && <p className="text-sm font-semibold tracking-wider text-emerald-700 uppercase">{product.brand}</p>}
-            <h1 className="mt-1 font-serif text-3xl leading-tight font-semibold text-emerald-950 sm:text-4xl">{product.name}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+            {product.brand && <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase sm:text-sm">{product.brand}</p>}
+            <h1 className="mt-1 font-serif text-[1.65rem] leading-tight font-semibold text-balance text-emerald-950 sm:text-3xl lg:text-4xl">{product.name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:mt-3">
               <a href="#reviews" onClick={(event) => { event.preventDefault(); window.history.replaceState(null, '', '#reviews'); window.dispatchEvent(new HashChangeEvent('hashchange')); }} className="inline-flex items-center gap-2 rounded-full transition hover:opacity-80"><Stars value={product.ratingAverage} size={16} /><span className="font-semibold text-stone-800 tabular-nums">{product.ratingAverage ? product.ratingAverage.toFixed(1) : ''}</span><span className="text-stone-600 underline-offset-2 hover:underline">{product.ratingCount ? `${product.ratingCount} review${product.ratingCount === 1 ? '' : 's'}` : 'Be the first to review'}</span></a>
               <span className="text-stone-400">SKU: {product.sku}</span>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mt-6">
               <Price price={product.price} regularPrice={product.regularPrice} size="lg" />
-              {product.onSale && <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-800">Save {money(product.regularPrice - product.price)} ({product.discountPercentage}%)</span>}
+              {product.onSale && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 sm:px-3 sm:py-1 sm:text-sm">Save {money(product.regularPrice - product.price)} ({product.discountPercentage}%)</span>}
             </div>
             {info?.taxRate > 0 && <p className="mt-1 text-xs text-stone-500">VAT/tax is calculated at checkout.</p>}
             <StockBadge product={product} className="mt-4 text-sm" />
-            {product.shortDescription && <p className="mt-5 leading-relaxed text-stone-700">{product.shortDescription}</p>}
+            {product.shortDescription && <p className="mt-4 leading-relaxed text-stone-700 sm:mt-5">{product.shortDescription}</p>}
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            {/* Quantity + Add to cart on one row, Buy now full width below (phones/tablets); one row on wide screens. */}
+            <div className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-3 sm:mt-8 xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
               <QuantityStepper value={quantity} onChange={setQuantity} max={max} />
-              <button type="button" disabled={!product.inStock} onClick={addToCart} className={`${btn.primary} h-12 min-w-36 flex-1 whitespace-nowrap`}><ShoppingBag size={18} /> {product.inStock ? 'Add to cart' : 'Out of stock'}</button>
-              <button type="button" disabled={!product.inStock} onClick={buyNow} className={`${btn.accent} h-12 min-w-36 flex-1 whitespace-nowrap`}><Zap size={18} /> Buy now</button>
+              <button type="button" disabled={!product.inStock} onClick={addToCart} className={`${btn.primary} h-12 min-w-0 px-4 whitespace-nowrap`}><ShoppingBag size={18} className="shrink-0" /> {product.inStock ? 'Add to cart' : 'Out of stock'}</button>
+              <button type="button" disabled={!product.inStock} onClick={buyNow} className={`${btn.accent} col-span-2 h-12 min-w-0 px-4 whitespace-nowrap xl:col-span-1`}><Zap size={18} className="shrink-0" /> Buy now</button>
             </div>
             {inCart > 0 && <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-emerald-800"><Check size={16} /> {inCart} in your cart · <Link to="/cart" className="font-semibold underline">View cart</Link></p>}
-            <div className="mt-4 flex gap-2">
+            <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">
               <button type="button" onClick={() => wishlist.toggle(product)} aria-pressed={saved} className={`${btn.ghost} h-10 text-sm ${saved ? 'text-rose-600' : ''}`}><Heart size={17} className={saved ? 'fill-current' : ''} /> {saved ? 'Saved' : 'Add to wishlist'}</button>
               <button type="button" onClick={share} className={`${btn.ghost} h-10 text-sm`}><Share2 size={17} /> Share</button>
             </div>
 
-            <div className="mt-8 divide-y divide-stone-100 rounded-3xl ring-1 ring-stone-200/80">
+            <div className="mt-6 divide-y divide-stone-100 rounded-2xl ring-1 ring-stone-200/80 sm:mt-8 sm:rounded-3xl">
               {info?.shippingMethods?.length > 0 && (
-                <div className="flex gap-4 p-5">
+                <div className="flex gap-3 p-4 sm:gap-4 sm:p-5">
                   <Truck size={22} className="mt-0.5 shrink-0 text-emerald-700" />
                   <div className="text-sm">
                     <p className="font-semibold text-stone-900">Delivery</p>
@@ -264,7 +269,7 @@ export default function ProductPage() {
                   </div>
                 </div>
               )}
-              <div className="flex gap-4 p-5">
+              <div className="flex gap-3 p-4 sm:gap-4 sm:p-5">
                 <Banknote size={22} className="mt-0.5 shrink-0 text-emerald-700" />
                 <div className="text-sm"><p className="font-semibold text-stone-900">Payment</p><p className="mt-1 text-stone-600">Cash on delivery — pay when your order arrives.</p></div>
               </div>
@@ -275,7 +280,7 @@ export default function ProductPage() {
         <Tabs product={product} />
         <FrequentlyBought product={product} />
         {product.related.length > 0 && (
-          <section className="mt-16">
+          <section className="mt-10 sm:mt-16">
             <SectionHeading title="You may also like" />
             <ProductGrid products={product.related.slice(0, 4)} />
           </section>
@@ -286,7 +291,7 @@ export default function ProductPage() {
       {/* Add-to-cart card on phones/tablets, floating just above the bottom navigation bar */}
       <div className="fixed inset-x-3 bottom-[calc(var(--bottom-nav-h,0px)+0.5rem)] z-30 mx-auto flex max-w-2xl items-center gap-3 rounded-2xl bg-white/95 p-2.5 pl-4 shadow-[0_8px_30px_-8px_rgba(6,78,59,0.35)] ring-1 ring-stone-200 backdrop-blur lg:hidden">
         <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-stone-900">{product.name}</p><p className="text-sm font-bold text-emerald-900">{money(product.price)}</p></div>
-        <button type="button" disabled={!product.inStock} onClick={addToCart} className={`${btn.primary} h-11 text-sm`}><ShoppingBag size={16} /> {product.inStock ? 'Add to cart' : 'Sold out'}</button>
+        <button type="button" disabled={!product.inStock} onClick={addToCart} className={`${btn.primary} h-11 shrink-0 px-5 text-sm`}><ShoppingBag size={16} className="shrink-0" /> {product.inStock ? 'Add to cart' : 'Sold out'}</button>
       </div>
       <div className="h-24 lg:hidden" aria-hidden="true" />
     </>

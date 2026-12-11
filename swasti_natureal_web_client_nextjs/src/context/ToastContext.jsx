@@ -23,7 +23,14 @@ const ToastContext = createContext(null);
 let nextId = 0; // crypto.randomUUID() is unavailable on plain-http LAN addresses
 
 const MAX_VISIBLE = 4;
-const DURATION = { success: 3500, info: 4000, warning: 5000, error: 6500, loading: null };
+/** Short and calm: 2–4 seconds. Toasts with a button (View cart, Undo) stay at least 3 s so it can be tapped. */
+const DURATION = { success: 2000, info: 2500, warning: 3000, error: 4000, loading: null };
+const WITH_ACTION_MIN = 3000;
+const durationFor = (type, options = {}) => {
+  if (options.duration !== undefined) return options.duration;
+  const base = DURATION[type];
+  return base && options.action ? Math.max(base, WITH_ACTION_MIN) : base;
+};
 const TITLES = { success: 'Success', error: 'Failed', warning: 'Warning', info: 'Notice', loading: 'Please wait' };
 
 const KIND = {
@@ -124,7 +131,7 @@ export function ToastProvider({ children }) {
 
   const show = useCallback((type, message, options = {}) => {
     const text = typeof message === 'string' ? message : message?.message ?? '';
-    const duration = options.duration === undefined ? DURATION[type] : options.duration;
+    const duration = durationFor(type, options);
     nextId += 1;
     const id = options.id ?? nextId;
     setToasts((items) => {
@@ -144,7 +151,7 @@ export function ToastProvider({ children }) {
       message: typeof message === 'string' ? message : message?.message ?? item.message,
       title: options.title,
       action: options.action,
-      duration: options.duration === undefined ? DURATION[type] : options.duration,
+      duration: durationFor(type, options),
       version: item.version + 1,
     } : item)));
   }, []);

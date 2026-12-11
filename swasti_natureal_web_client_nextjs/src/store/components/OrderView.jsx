@@ -130,16 +130,19 @@ export default function OrderView({ order }) {
 export function OrderRow({ order }) {
   return (
     <li>
-      <Link to={`/account/orders/${order.orderNumber}`} className="flex flex-wrap items-center gap-4 p-5 transition hover:bg-stone-50">
+      {/* thumbnails · order number/date · price with status (stays aligned on every width) */}
+      <Link to={`/account/orders/${order.orderNumber}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 transition hover:bg-stone-50 sm:gap-4 sm:p-5">
         <div className="flex -space-x-3">
-          {order.items.slice(0, 3).map((item) => <div key={`${item.product}-${item.sku}`} className="h-12 w-12 overflow-hidden rounded-xl bg-stone-100 ring-2 ring-white"><ProductImage src={item.image} alt="" /></div>)}
+          {order.items.slice(0, 3).map((item, index) => <div key={`${item.product}-${item.sku}`} className={`h-11 w-11 overflow-hidden rounded-xl bg-stone-100 ring-2 ring-white sm:h-12 sm:w-12 ${index > 0 ? 'max-sm:hidden' : ''}`}><ProductImage src={item.image} alt="" /></div>)}
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold text-stone-900">{order.orderNumber}</p>
-          <p className="text-sm text-stone-500">{date(order.createdAt)} · {order.itemCount} item{order.itemCount === 1 ? '' : 's'}</p>
+        <div className="min-w-0">
+          <p className="truncate font-semibold text-stone-900">{order.orderNumber}</p>
+          <p className="truncate text-xs text-stone-500 sm:text-sm">{date(order.createdAt)} · {order.itemCount} item{order.itemCount === 1 ? '' : 's'}</p>
         </div>
-        <OrderStatusBadge status={order.status} />
-        <p className="w-24 text-right font-semibold text-stone-900 tabular-nums">{money(order.grandTotal)}</p>
+        <div className="flex flex-col items-end gap-1 sm:flex-row-reverse sm:items-center sm:gap-4">
+          <p className="font-semibold text-stone-900 tabular-nums sm:w-24 sm:text-right">{money(order.grandTotal)}</p>
+          <OrderStatusBadge status={order.status} />
+        </div>
       </Link>
     </li>
   );
